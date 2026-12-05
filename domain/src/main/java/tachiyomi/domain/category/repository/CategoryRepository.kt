@@ -26,6 +26,8 @@ interface CategoryRepository {
 
     suspend fun updateFlags(categoryId: Long, flags: Long)
 
+    suspend fun updateHidden(categoryId: Long, hidden: Boolean)
+
     suspend fun updateAllFlags(flags: Long)
 
     suspend fun updateAllOrders(orderedIds: List<Long>)

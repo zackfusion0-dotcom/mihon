@@ -74,6 +74,7 @@ import androidx.navigation3.runtime.result.rememberResultEventBusNavEntryDecorat
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.source.interactor.GetIncognitoState
+import eu.kanade.presentation.backup.BackupDetectionGate
 import eu.kanade.presentation.components.AdaptiveSheet
 import eu.kanade.presentation.components.AppStateBanners
 import eu.kanade.presentation.components.DownloadedOnlyBannerBackgroundColor
@@ -359,6 +360,7 @@ class MainActivity : BaseActivity() {
                 if (!isBenchmarkBuildType) {
                     if (isLaunch) CheckForUpdates()
                     ShowOnboarding()
+                    ShowBackupDetection()
                     ShowDonationCampaign()
                 }
             }
@@ -461,6 +463,11 @@ class MainActivity : BaseActivity() {
                 logcat(LogPriority.ERROR, e)
             }
         }
+    }
+
+    @Composable
+    private fun ShowBackupDetection() {
+        BackupDetectionGate(onboardingPref = preferences.shownOnboardingFlow)
     }
 
     @Composable

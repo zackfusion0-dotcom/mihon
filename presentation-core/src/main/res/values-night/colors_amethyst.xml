@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Colors for Amethyst theme (night)
+  ~ Key color: Primary #6A1B9A
+-->
+<resources>
+    <color name="amethyst_primary">#CE93D8</color>
+    <color name="amethyst_onPrimary">#3D0066</color>
+    <color name="amethyst_primaryContainer">#6A1B9A</color>
+    <color name="amethyst_onPrimaryContainer">#CE93D8</color>
+    <color name="amethyst_inversePrimary">#6A1B9A</color>
+    <color name="amethyst_secondary">#CE93D8</color>
+    <color name="amethyst_onSecondary">#3D0066</color>
+    <color name="amethyst_secondaryContainer">#6A1B9A</color>
+    <color name="amethyst_onSecondaryContainer">#CE93D8</color>
+    <color name="amethyst_tertiary">#E1BEE7</color>
+    <color name="amethyst_onTertiary">#3D0066</color>
+    <color name="amethyst_tertiaryContainer">#4A148C</color>
+    <color name="amethyst_onTertiaryContainer">#CE93D8</color>
+    <color name="amethyst_error">#FF8A80</color>
+    <color name="amethyst_onError">#000000</color>
+    <color name="amethyst_errorContainer">#330000</color>
+    <color name="amethyst_onErrorContainer">#FF8A80</color>
+    <color name="amethyst_background">#1A0B1E</color>
+    <color name="amethyst_onBackground">#F3E5F5</color>
+    <color name="amethyst_surface">#23112A</color>
+    <color name="amethyst_onSurface">#F3E5F5</color>
+    <color name="amethyst_surfaceVariant">#3D2346</color>
+    <color name="amethyst_onSurfaceVariant">#CDB2D9</color>
+    <color name="amethyst_surfaceTint">#CE93D8</color>
+    <color name="amethyst_inverseSurface">#F3E5F5</color>
+    <color name="amethyst_inverseOnSurface">#1A0B1E</color>
+    <color name="amethyst_outline">#8E6E8E</color>
+    <color name="amethyst_outlineVariant">#5E465E</color>
+    <color name="amethyst_surfaceContainerLowest">#16091A</color>
+    <color name="amethyst_surfaceContainerLow">#1C0F20</color>
+    <color name="amethyst_surfaceContainer">#22152A</color>
+    <color name="amethyst_surfaceContainerHigh">#291C34</color>
+    <color name="amethyst_surfaceContainerHighest">#30223D</color>
+</resources>

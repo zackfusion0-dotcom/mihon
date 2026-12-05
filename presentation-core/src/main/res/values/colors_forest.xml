@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Colors for Forest theme
+  ~ Key color: Primary #2E7D32
+-->
+<resources>
+    <color name="forest_primary">#2E7D32</color>
+    <color name="forest_onPrimary">#FFFFFF</color>
+    <color name="forest_primaryContainer">#A5D6A7</color>
+    <color name="forest_onPrimaryContainer">#0B170C</color>
+    <color name="forest_inversePrimary">#81C784</color>
+    <color name="forest_secondary">#2E7D32</color>
+    <color name="forest_onSecondary">#FFFFFF</color>
+    <color name="forest_secondaryContainer">#A5D6A7</color>
+    <color name="forest_onSecondaryContainer">#0B170C</color>
+    <color name="forest_tertiary">#1B5E20</color>
+    <color name="forest_onTertiary">#FFFFFF</color>
+    <color name="forest_tertiaryContainer">#81C784</color>
+    <color name="forest_onTertiaryContainer">#0B170C</color>
+    <color name="forest_error">#BA1A1A</color>
+    <color name="forest_onError">#FFFFFF</color>
+    <color name="forest_errorContainer">#FFDAD6</color>
+    <color name="forest_onErrorContainer">#410002</color>
+    <color name="forest_background">#F0F8F0</color>
+    <color name="forest_onBackground">#0B170C</color>
+    <color name="forest_surface">#FFFFFF</color>
+    <color name="forest_onSurface">#0B170C</color>
+    <color name="forest_surfaceVariant">#DCF2DC</color>
+    <color name="forest_onSurfaceVariant">#3E5A3E</color>
+    <color name="forest_surfaceTint">#2E7D32</color>
+    <color name="forest_inverseSurface">#303034</color>
+    <color name="forest_inverseOnSurface">#F2F0F4</color>
+    <color name="forest_outline">#757780</color>
+    <color name="forest_outlineVariant">#C5C6D0</color>
+    <color name="forest_surfaceContainerLowest">#E5F3E5</color>
+    <color name="forest_surfaceContainerLow">#EAF7EA</color>
+    <color name="forest_surfaceContainer">#EEF8EE</color>
+    <color name="forest_surfaceContainerHigh">#F4FAF4</color>
+    <color name="forest_surfaceContainerHighest">#F9FCF9</color>
+</resources>

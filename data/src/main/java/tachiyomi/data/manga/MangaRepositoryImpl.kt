@@ -94,6 +94,26 @@ class MangaRepositoryImpl(
             .awaitAsList()
     }
 
+    override suspend fun archiveManga(id: Long) {
+        database.mangaQueries.archiveManga(id = id)
+    }
+
+    override suspend fun unarchiveManga(id: Long) {
+        database.mangaQueries.unarchiveManga(id = id)
+    }
+
+    override suspend fun getArchivedManga(): List<Manga> {
+        return database.mangaQueries
+            .getArchivedManga(MangaMapper::mapManga)
+            .awaitAsList()
+    }
+
+    override fun getArchivedMangaAsFlow(): Flow<List<Manga>> {
+        return database.mangaQueries
+            .getArchivedManga(MangaMapper::mapManga)
+            .subscribeToList()
+    }
+
     override suspend fun getUpcomingManga(
         statuses: Set<Long>,
         excludedCategories: List<Long>,

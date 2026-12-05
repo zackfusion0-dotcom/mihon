@@ -119,6 +119,32 @@ private fun ColumnScope.FilterSheet(
             onCheckedChange = { toggleScanlatorFilter() },
         )
     }
+
+    HorizontalDivider(modifier = Modifier.padding(MaterialTheme.padding.small))
+
+    val groupByManga by viewModel.updatesPreferences.groupByManga.collectAsState()
+
+    fun toggleGroupByManga() = viewModel.updatesPreferences.groupByManga.getAndSet { !it }
+
+    Row(
+        modifier = Modifier
+            .clickable { toggleGroupByManga() }
+            .fillMaxWidth()
+            .padding(horizontal = SettingsItemsPaddings.Horizontal),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = stringResource(MR.strings.updates_group_by_manga),
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+
+        Switch(
+            checked = groupByManga,
+            onCheckedChange = { toggleGroupByManga() },
+        )
+    }
 }
 
 @Composable

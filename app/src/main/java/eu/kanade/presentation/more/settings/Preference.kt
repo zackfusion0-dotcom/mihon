@@ -56,6 +56,7 @@ sealed class Preference {
             val valueRange: IntProgression = 0..1,
             @IntRange(from = 0) val steps: Int = with(valueRange) { ((last - first) / step) - 1 },
             override val visible: Boolean = true,
+            val enabled: Boolean = true,
             override val onValueChanged: suspend (value: Int) -> Boolean = { true },
         ) : PreferenceItem<Int, Boolean>() {
             override val icon: ImageVector? = null

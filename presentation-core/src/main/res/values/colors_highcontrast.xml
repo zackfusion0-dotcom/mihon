@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- High contrast theme - light -->
+    <color name="highcontrast_primary">#000000</color>
+    <color name="highcontrast_onPrimary">#FFFFFF</color>
+    <color name="highcontrast_primaryContainer">#000000</color>
+    <color name="highcontrast_onPrimaryContainer">#FFFFFF</color>
+    <color name="highcontrast_inversePrimary">#FFFFFF</color>
+    <color name="highcontrast_secondary">#000000</color>
+    <color name="highcontrast_onSecondary">#FFFFFF</color>
+    <color name="highcontrast_secondaryContainer">#000000</color>
+    <color name="highcontrast_onSecondaryContainer">#FFFFFF</color>
+    <color name="highcontrast_tertiary">#000000</color>
+    <color name="highcontrast_onTertiary">#FFFFFF</color>
+    <color name="highcontrast_tertiaryContainer">#000000</color>
+    <color name="highcontrast_onTertiaryContainer">#FFFFFF</color>
+    <color name="highcontrast_error">#FF0000</color>
+    <color name="highcontrast_onError">#000000</color>
+    <color name="highcontrast_errorContainer">#FF0000</color>
+    <color name="highcontrast_onErrorContainer">#000000</color>
+    <color name="highcontrast_background">#FFFFFF</color>
+    <color name="highcontrast_onBackground">#000000</color>
+    <color name="highcontrast_surface">#FFFFFF</color>
+    <color name="highcontrast_onSurface">#000000</color>
+    <color name="highcontrast_surfaceVariant">#FFFFFF</color>
+    <color name="highcontrast_onSurfaceVariant">#000000</color>
+    <color name="highcontrast_surfaceTint">#000000</color>
+    <color name="highcontrast_inverseSurface">#000000</color>
+    <color name="highcontrast_inverseOnSurface">#FFFFFF</color>
+    <color name="highcontrast_outline">#000000</color>
+    <color name="highcontrast_outlineVariant">#000000</color>
+    <color name="highcontrast_surfaceContainerLowest">#FFFFFF</color>
+    <color name="highcontrast_surfaceContainerLow">#FFFFFF</color>
+    <color name="highcontrast_surfaceContainer">#FFFFFF</color>
+    <color name="highcontrast_surfaceContainerHigh">#FFFFFF</color>
+    <color name="highcontrast_surfaceContainerHighest">#FFFFFF</color>
+</resources>

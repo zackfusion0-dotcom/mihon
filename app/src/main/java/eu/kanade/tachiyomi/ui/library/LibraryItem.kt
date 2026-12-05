@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.library
 
 import tachiyomi.domain.library.model.LibraryManga
+import kotlin.time.Instant
 
 data class LibraryItem(
     val libraryManga: LibraryManga,
@@ -10,6 +11,7 @@ data class LibraryItem(
     val sourceName: String,
     val sourceLanguage: String,
     val badges: Badges,
+    val hasNewChapters: Boolean = false,
 ) {
     val id: Long = libraryManga.id
 

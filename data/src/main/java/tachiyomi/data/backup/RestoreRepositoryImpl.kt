@@ -107,6 +107,7 @@ class RestoreRepositoryImpl(
             remoteUpdateStrategy = manga.updateStrategy,
             userNotes = manga.notes,
             remoteMemo = manga.memo,
+            userArchived = if (manga.archived) 1L else 0L,
         )
         return manga
     }
@@ -133,6 +134,7 @@ class RestoreRepositoryImpl(
             remoteUpdateStrategy = manga.updateStrategy,
             userNotes = manga.notes,
             remoteMemo = manga.memo,
+            userArchived = if (manga.archived) 1L else 0L,
         )
             .awaitAsOne()
     }

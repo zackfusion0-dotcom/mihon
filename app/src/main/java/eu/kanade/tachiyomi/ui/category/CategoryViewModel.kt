@@ -28,6 +28,7 @@ import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.RenameCategory
 import tachiyomi.domain.category.interactor.ReorderCategory
 import tachiyomi.domain.category.model.Category
+import tachiyomi.domain.category.repository.CategoryRepository
 import tachiyomi.i18n.MR
 import kotlin.time.Duration.Companion.seconds
 
@@ -41,6 +42,7 @@ class CategoryViewModel(
     private val deleteCategory: DeleteCategory,
     private val reorderCategory: ReorderCategory,
     private val renameCategory: RenameCategory,
+    private val categoryRepository: CategoryRepository,
 ) : ViewModel() {
 
     private val _events: Channel<CategoryEvent> = Channel()
@@ -93,6 +95,12 @@ class CategoryViewModel(
                 is RenameCategory.Result.InternalError -> _events.send(CategoryEvent.InternalError)
                 else -> {}
             }
+        }
+    }
+
+    fun hideCategory(category: Category, hidden: Boolean) {
+        viewModelScope.launch {
+            categoryRepository.updateHidden(categoryId = category.id, hidden = hidden)
         }
     }
 

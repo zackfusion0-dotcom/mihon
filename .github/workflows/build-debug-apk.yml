@@ -1,0 +1,71 @@
+name: Build Signed Release APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/updated-chapters
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    env:
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || 'android' }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'android' }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'release' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Generate signing keystore
+        run: |
+          keytool -genkeypair \
+            -alias "$KEY_ALIAS" \
+            -keypass "$KEY_PASSWORD" \
+            -keystore release.keystore \
+            -storepass "$KEYSTORE_PASSWORD" \
+            -dname "CN=Mihon,O=Mihon,C=US" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000
+
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Grant execute permission to gradlew
+        run: chmod +x ./gradlew
+
+      - name: Clean Gradle caches
+        run: |
+          rm -rf ~/.gradle/caches
+          rm -rf .gradle
+        continue-on-error: true
+
+      - name: Build signed release APK
+        run: ./gradlew :app:assembleRelease --no-build-cache
+
+      - name: Upload signed release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-release-apk
+          path: app/build/outputs/apk/release/app-arm64-v8a-*.apk

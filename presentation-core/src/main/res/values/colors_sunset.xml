@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Colors for Sunset theme
+  ~ Key color: Primary #E85D04
+-->
+<resources>
+    <color name="sunset_primary">#E85D04</color>
+    <color name="sunset_onPrimary">#FFFFFF</color>
+    <color name="sunset_primaryContainer">#FFCCB2</color>
+    <color name="sunset_onPrimaryContainer">#330B00</color>
+    <color name="sunset_inversePrimary">#FF9E80</color>
+    <color name="sunset_secondary">#E85D04</color>
+    <color name="sunset_onSecondary">#FFFFFF</color>
+    <color name="sunset_secondaryContainer">#FFCCB2</color>
+    <color name="sunset_onSecondaryContainer">#330B00</color>
+    <color name="sunset_tertiary">#F57C00</color>
+    <color name="sunset_onTertiary">#FFFFFF</color>
+    <color name="sunset_tertiaryContainer">#FF9E80</color>
+    <color name="sunset_onTertiaryContainer">#330B00</color>
+    <color name="sunset_error">#BA1A1A</color>
+    <color name="sunset_onError">#FFFFFF</color>
+    <color name="sunset_errorContainer">#FFDAD6</color>
+    <color name="sunset_onErrorContainer">#410002</color>
+    <color name="sunset_background">#FFF4E9</color>
+    <color name="sunset_onBackground">#1A0F08</color>
+    <color name="sunset_surface">#FFFFFF</color>
+    <color name="sunset_onSurface">#1A0F08</color>
+    <color name="sunset_surfaceVariant">#FFECC9</color>
+    <color name="sunset_onSurfaceVariant">#6E4A2E</color>
+    <color name="sunset_surfaceTint">#E85D04</color>
+    <color name="sunset_inverseSurface">#303034</color>
+    <color name="sunset_inverseOnSurface">#F2F0F4</color>
+    <color name="sunset_outline">#8D6E63</color>
+    <color name="sunset_outlineVariant">#D7CCC8</color>
+    <color name="sunset_surfaceContainerLowest">#FFF0DB</color>
+    <color name="sunset_surfaceContainerLow">#FFF3E6</color>
+    <color name="sunset_surfaceContainer">#FFF6EC</color>
+    <color name="sunset_surfaceContainerHigh">#FFF9F3</color>
+    <color name="sunset_surfaceContainerHighest">#FFFBF8</color>
+</resources>

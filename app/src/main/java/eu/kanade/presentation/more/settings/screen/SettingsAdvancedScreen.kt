@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.core.net.toUri
 import eu.kanade.domain.base.BasePreferences
+import eu.kanade.domain.ui.model.ImageCacheSize
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.data.library.MetadataUpdateWorker
 import eu.kanade.tachiyomi.network.NetworkPreferences
@@ -102,6 +103,17 @@ data object SettingsAdvancedScreen : SearchableSettings {
                 preference = networkPreferences.redactSensitiveHeaders,
                 title = stringResource(MR.strings.pref_redact_sensitive_headers),
                 subtitle = stringResource(MR.strings.pref_redact_sensitive_headers_summary),
+                onValueChanged = {
+                    context.toast(MR.strings.requires_app_restart)
+                    true
+                },
+            ),
+            Preference.PreferenceItem.ListPreference(
+                preference = basePreferences.imageCacheSize,
+                entries = ImageCacheSize.entries
+                    .associateWith { stringResource(it.titleRes) },
+                title = stringResource(MR.strings.pref_image_cache_size),
+                subtitle = stringResource(MR.strings.pref_image_cache_size_summary),
                 onValueChanged = {
                     context.toast(MR.strings.requires_app_restart)
                     true

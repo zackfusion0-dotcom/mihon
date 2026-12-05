@@ -7,7 +7,9 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Folder
+import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.Badge
+import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
 internal fun DownloadsBadge(count: Int) {
@@ -45,6 +47,15 @@ internal fun LanguageBadge(
             textColor = MaterialTheme.colorScheme.onTertiary,
         )
     }
+}
+
+@Composable
+internal fun NewBadge() {
+    Badge(
+        text = stringResource(tachiyomi.i18n.MR.strings.label_new),
+        color = MaterialTheme.colorScheme.primary,
+        textColor = MaterialTheme.colorScheme.onPrimary,
+    )
 }
 
 @PreviewLightDark

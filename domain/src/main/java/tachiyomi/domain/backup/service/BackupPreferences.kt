@@ -18,4 +18,16 @@ class BackupPreferences(
         Preference.appStateKey("last_auto_backup_timestamp"),
         0L,
     )
+
+    val grantedBackupFolder: Preference<String> = preferenceStore.getString("granted_backup_folder", "")
+
+    val hasRunFirstDetection: Preference<Boolean> = preferenceStore.getBoolean(
+        "has_run_first_detection",
+        false,
+    )
+
+    val lastScanTimestamp: Preference<Long> = preferenceStore.getLong(
+        Preference.appStateKey("last_scan_timestamp"),
+        0L,
+    )
 }

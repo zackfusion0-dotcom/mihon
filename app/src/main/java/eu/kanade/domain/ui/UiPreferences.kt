@@ -15,6 +15,7 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.getEnum
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.presentation.core.components.material.CardStyle
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeFormatterBuilder
 import java.time.format.FormatStyle
@@ -39,6 +40,14 @@ class UiPreferences(
 
     val themeDarkAmoled: Preference<Boolean> = preferenceStore.getBoolean("pref_theme_dark_amoled_key", false)
 
+    val themeSeedColor: Preference<Int> = preferenceStore.getInt("pref_theme_seed_color_key", 0xFF0058CA.toInt())
+
+    val themeCornerRadius: Preference<Int> = preferenceStore.getInt("pref_corner_radius_key", 16)
+
+    val cardStyle: Preference<CardStyle> = preferenceStore.getEnum("pref_card_style_key", CardStyle.NONE)
+
+    val themeHapticFeedback: Preference<Boolean> = preferenceStore.getBoolean("pref_haptic_feedback_key", true)
+
     val relativeTime: Preference<Boolean> = preferenceStore.getBoolean("relative_time_v2", true)
 
     val dateFormat: Preference<String> = preferenceStore.getString("app_date_format", "")
@@ -48,6 +57,31 @@ class UiPreferences(
     val tabletUiMode: Preference<TabletUiMode> = preferenceStore.getEnum("tablet_ui_mode", TabletUiMode.AUTOMATIC)
 
     val imagesInDescription: Preference<Boolean> = preferenceStore.getBoolean("pref_render_images_description", true)
+
+    val autoHideBottomBar: Preference<Boolean> = preferenceStore.getBoolean("pref_auto_hide_bottom_bar", true)
+
+    // Floating nav bar position is no longer applied — the dock is fixed at the bottom (ShinKu behavior).
+    // The keys are preserved so existing user values are not lost, but they are not read.
+    enum class FloatingNavBarPosition {
+        ABOVE,
+        BOTTOM,
+    }
+
+    val floatingNavBarPosition: Preference<FloatingNavBarPosition> = preferenceStore.getEnum(
+        "pref_floating_nav_bar_position",
+        FloatingNavBarPosition.BOTTOM,
+    )
+
+    val floatingNavBarBottomGap: Preference<Int> = preferenceStore.getInt("pref_floating_nav_bar_bottom_gap", 12)
+
+    val floatingNavBarShowLabels: Preference<Boolean> = preferenceStore.getBoolean(
+        "pref_floating_nav_bar_show_labels",
+        true,
+    )
+
+    val floatingNavBarHeight: Preference<Int> = preferenceStore.getInt("pref_floating_nav_bar_height", 60)
+
+    val floatingNavBarMaxWidth: Preference<Int> = preferenceStore.getInt("pref_floating_nav_bar_max_width", 640)
 
     companion object {
         fun dateFormat(format: String, locale: Locale): DateTimeFormatter = when (format) {

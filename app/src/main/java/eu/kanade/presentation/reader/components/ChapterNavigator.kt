@@ -37,18 +37,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
+import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.SkipNext
 import mihon.icons.materialsymbols.rounded.SkipPrevious
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.material.performHapticFeedbackIfEnabled
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.roundToInt
 
@@ -76,6 +80,7 @@ fun ChapterNavigator(
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
+    val hapticEnabled = LocalContext.current.appGraph.uiPreferences.themeHapticFeedback.get()
 
     val state = if (totalPages > 1) {
         key(totalPages) {
@@ -96,7 +101,7 @@ fun ChapterNavigator(
     val sliderDragged by interactionSource.collectIsDraggedAsState()
     LaunchedEffect(currentPage) {
         if (sliderDragged) {
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            haptic.performHapticFeedbackIfEnabled(HapticFeedbackType.TextHandleMove, hapticEnabled)
         }
     }
 

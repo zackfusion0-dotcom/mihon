@@ -42,6 +42,9 @@ data class GlobalSearchRoute(
 data object UpcomingRoute : NavKey
 
 @Serializable
+data object ActivityRoute : NavKey
+
+@Serializable
 data class BrowseSourceRoute(
     val sourceId: Long,
     val listingQuery: String?,
@@ -55,6 +58,9 @@ data object ExtensionFilterRoute : NavKey
 
 @Serializable
 data class MigrateMangaRoute(val sourceId: Long) : NavKey
+
+@Serializable
+data object MigrationSourcePickerRoute : NavKey
 
 @Serializable
 data class MigrateSearchRoute(val mangaId: Long) : NavKey
@@ -85,6 +91,12 @@ data class SourcePreferencesRoute(val sourceId: Long) : NavKey
 
 @Serializable
 data object CategoryRoute : NavKey
+
+@Serializable
+data object ArchiveRoute : NavKey
+
+@Serializable
+data object DuplicateScanRoute : NavKey
 
 @Serializable
 data object DownloadQueueRoute : NavKey
@@ -134,6 +146,9 @@ data object OpenSourceLicensesRoute : NavKey
 
 @Serializable
 data class RestoreBackupRoute(val uri: String) : NavKey
+
+@Serializable
+data object BackupRestoreListRoute : NavKey
 
 @Serializable
 data object SettingsSearchRoute : NavKey

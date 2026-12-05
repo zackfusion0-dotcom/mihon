@@ -24,12 +24,15 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.tachiyomi.data.download.model.Download
+import mihon.app.di.appGraph
 import mihon.icons.custommaterialsymbols.CustomMaterialSymbols
 import mihon.icons.custommaterialsymbols.rounded.DownloadArrow
 import mihon.icons.custommaterialsymbols.rounded.DownloadCircle
@@ -38,6 +41,7 @@ import mihon.icons.materialsymbols.rounded.Error
 import mihon.icons.materialsymbols.roundedfilled.CheckCircle
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.IconButtonTokens
+import tachiyomi.presentation.core.components.material.performHapticFeedbackIfEnabled
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 
@@ -88,12 +92,14 @@ private fun NotDownloadedIndicator(
     modifier: Modifier = Modifier,
     onClick: (ChapterDownloadAction) -> Unit,
 ) {
+    val hapticEnabled = LocalContext.current.appGraph.uiPreferences.themeHapticFeedback.get()
     Box(
         modifier = modifier
             .size(IconButtonTokens.StateLayerSize)
             .commonClickable(
                 enabled = enabled,
                 hapticFeedback = LocalHapticFeedback.current,
+                hapticEnabled = hapticEnabled,
                 onLongClick = { onClick(ChapterDownloadAction.START_NOW) },
                 onClick = { onClick(ChapterDownloadAction.START) },
             )
@@ -117,6 +123,7 @@ private fun DownloadingIndicator(
     onClick: (ChapterDownloadAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val hapticEnabled = LocalContext.current.appGraph.uiPreferences.themeHapticFeedback.get()
     var isMenuExpanded by remember { mutableStateOf(false) }
     Box(
         modifier = modifier
@@ -124,6 +131,7 @@ private fun DownloadingIndicator(
             .commonClickable(
                 enabled = enabled,
                 hapticFeedback = LocalHapticFeedback.current,
+                hapticEnabled = hapticEnabled,
                 onLongClick = { onClick(ChapterDownloadAction.CANCEL) },
                 onClick = { isMenuExpanded = true },
             ),
@@ -194,6 +202,7 @@ private fun DownloadedIndicator(
     modifier: Modifier = Modifier,
     onClick: (ChapterDownloadAction) -> Unit,
 ) {
+    val hapticEnabled = LocalContext.current.appGraph.uiPreferences.themeHapticFeedback.get()
     var isMenuExpanded by remember { mutableStateOf(false) }
     Box(
         modifier = modifier
@@ -201,6 +210,7 @@ private fun DownloadedIndicator(
             .commonClickable(
                 enabled = enabled,
                 hapticFeedback = LocalHapticFeedback.current,
+                hapticEnabled = hapticEnabled,
                 onLongClick = { isMenuExpanded = true },
                 onClick = { isMenuExpanded = true },
             ),
@@ -230,12 +240,14 @@ private fun ErrorIndicator(
     modifier: Modifier = Modifier,
     onClick: (ChapterDownloadAction) -> Unit,
 ) {
+    val hapticEnabled = LocalContext.current.appGraph.uiPreferences.themeHapticFeedback.get()
     Box(
         modifier = modifier
             .size(IconButtonTokens.StateLayerSize)
             .commonClickable(
                 enabled = enabled,
                 hapticFeedback = LocalHapticFeedback.current,
+                hapticEnabled = hapticEnabled,
                 onLongClick = { onClick(ChapterDownloadAction.START) },
                 onClick = { onClick(ChapterDownloadAction.START) },
             ),
@@ -253,13 +265,14 @@ private fun ErrorIndicator(
 private fun Modifier.commonClickable(
     enabled: Boolean,
     hapticFeedback: HapticFeedback,
+    hapticEnabled: Boolean,
     onLongClick: () -> Unit,
     onClick: () -> Unit,
 ) = this.combinedClickable(
     enabled = enabled,
     onLongClick = {
         onLongClick()
-        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+        hapticFeedback.performHapticFeedbackIfEnabled(HapticFeedbackType.LongPress, hapticEnabled)
     },
     onClick = onClick,
     role = Role.Button,

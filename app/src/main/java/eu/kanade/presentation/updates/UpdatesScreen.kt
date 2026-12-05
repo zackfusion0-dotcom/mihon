@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.util.fastAll
@@ -33,6 +34,8 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.CalendarMonth
 import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.FlipToBack
+import mihon.icons.materialsymbols.rounded.FormatListNumbered
+import mihon.icons.materialsymbols.rounded.Newspaper
 import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.materialsymbols.rounded.SelectAll
 import tachiyomi.i18n.MR
@@ -62,11 +65,15 @@ fun UpdateScreen(
     onUpdateSelected: (UpdatesItem, Boolean, Boolean) -> Unit,
     onOpenChapter: (UpdatesItem) -> Unit,
     onFilterClicked: () -> Unit,
+    onActivityClicked: () -> Unit,
     hasActiveFilters: Boolean,
 ) {
     BackHandler(enabled = state.selectionMode) {
         onSelectAll(false)
     }
+
+    var expandedGroups by rememberSaveable { mutableStateOf(arrayOf<String>()) }
+    var showDigest by rememberSaveable { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
 
@@ -76,7 +83,10 @@ fun UpdateScreen(
                 onCalendarClicked = { onCalendarClicked() },
                 onUpdateLibrary = { scope.launch { val _ = onUpdateLibrary() } },
                 onFilterClicked = { onFilterClicked() },
+                onActivityClicked = { onActivityClicked() },
                 hasFilters = hasActiveFilters,
+                showDigest = showDigest,
+                onToggleDigest = { showDigest = !showDigest },
                 actionModeCounter = state.selected.size,
                 onSelectAll = { onSelectAll(true) },
                 onInvertSelection = { onInvertSelection() },
@@ -131,19 +141,36 @@ fun UpdateScreen(
                             )
                         }
                     } else {
-                        FastScrollLazyColumn(
-                            contentPadding = contentPadding,
-                        ) {
-                            updatesLastUpdatedItem(lastUpdated)
-
-                            updatesUiItems(
-                                uiModels = state.getUiModel(),
-                                selectionMode = state.selectionMode,
-                                onUpdateSelected = onUpdateSelected,
-                                onClickCover = onClickCover,
-                                onClickUpdate = onOpenChapter,
-                                onDownloadChapter = onDownloadChapter,
+                        if (showDigest && !state.selectionMode) {
+                            UpdateDigestList(
+                                items = state.items,
+                                contentPadding = contentPadding,
+                                onClickManga = onClickCover,
                             )
+                        } else {
+                            val uiModels = remember(state.items, state.groupByManga) { state.getUiModel() }
+                            FastScrollLazyColumn(
+                                contentPadding = contentPadding,
+                            ) {
+                                updatesLastUpdatedItem(lastUpdated)
+
+                                updatesUiItems(
+                                    uiModels = uiModels,
+                                    expandedGroups = expandedGroups.toSet(),
+                                    onToggleGroup = { id ->
+                                        expandedGroups = if (id in expandedGroups) {
+                                            expandedGroups.filterNot { it == id }.toTypedArray()
+                                        } else {
+                                            expandedGroups + id
+                                        }
+                                    },
+                                    selectionMode = state.selectionMode,
+                                    onUpdateSelected = onUpdateSelected,
+                                    onClickCover = onClickCover,
+                                    onClickUpdate = onOpenChapter,
+                                    onDownloadChapter = onDownloadChapter,
+                                )
+                            }
                         }
                     }
                 }
@@ -157,7 +184,10 @@ private fun UpdatesAppBar(
     onCalendarClicked: () -> Unit,
     onUpdateLibrary: () -> Unit,
     onFilterClicked: () -> Unit,
+    onActivityClicked: () -> Unit,
     hasFilters: Boolean,
+    showDigest: Boolean,
+    onToggleDigest: () -> Unit,
     // For action mode
     actionModeCounter: Int,
     onSelectAll: () -> Unit,
@@ -182,6 +212,19 @@ private fun UpdatesAppBar(
                         title = stringResource(MR.strings.action_view_upcoming),
                         icon = MaterialSymbols.Rounded.CalendarMonth,
                         onClick = onCalendarClicked,
+                    ),
+                    AppBar.Action(
+                        title = stringResource(
+                            if (showDigest) MR.strings.action_show_list else MR.strings.action_show_digest,
+                        ),
+                        icon = MaterialSymbols.Rounded.Newspaper,
+                        iconTint = if (showDigest) MaterialTheme.colorScheme.active else LocalContentColor.current,
+                        onClick = onToggleDigest,
+                    ),
+                    AppBar.Action(
+                        title = stringResource(MR.strings.label_activity),
+                        icon = MaterialSymbols.Rounded.FormatListNumbered,
+                        onClick = onActivityClicked,
                     ),
                     AppBar.Action(
                         title = stringResource(MR.strings.action_update_library),
@@ -250,4 +293,8 @@ private fun UpdatesBottomBar(
 sealed interface UpdatesUiModel {
     data class Header(val date: LocalDate) : UpdatesUiModel
     data class Item(val item: UpdatesItem) : UpdatesUiModel
+    data class Group(val chapters: List<UpdatesItem>, val id: String) : UpdatesUiModel {
+        val latest: UpdatesItem get() = chapters.first()
+        val additionalCount: Int get() = chapters.size - 1
+    }
 }

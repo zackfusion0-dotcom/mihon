@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.library.DeleteLibraryMangaDialog
 import eu.kanade.presentation.library.LibrarySettingsDialog
@@ -34,7 +35,10 @@ import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.util.system.workManager
 import kotlinx.coroutines.launch
+import mihon.app.di.appGraph
+import mihon.core.navigation.ArchiveRoute
 import mihon.core.navigation.CategoryRoute
+import mihon.core.navigation.DuplicateScanRoute
 import mihon.core.navigation.GlobalSearchRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
@@ -47,6 +51,7 @@ import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
+import tachiyomi.presentation.core.components.material.performHapticFeedbackIfEnabled
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
@@ -60,6 +65,7 @@ fun LibraryTab() {
     val resultBus = LocalResultEventBus.current
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
+    val hapticEnabled = LocalContext.current.appGraph.uiPreferences.themeHapticFeedback.get()
 
     val viewModel = metroViewModel<LibraryViewModel>()
     val settingsViewModel = metroViewModel<LibrarySettingsViewModel>()
@@ -109,6 +115,8 @@ fun LibraryTab() {
                         }
                     }
                 },
+                onClickViewArchive = { navigator.push(ArchiveRoute) },
+                onClickScanDuplicates = { navigator.push(DuplicateScanRoute) },
                 searchQuery = state.searchQuery,
                 onSearchQueryChange = viewModel::search,
                 // For scroll overlay when no tab
@@ -178,7 +186,10 @@ fun LibraryTab() {
                     onToggleSelection = viewModel::toggleSelection,
                     onToggleRangeSelection = { category, manga ->
                         viewModel.toggleRangeSelection(category, manga)
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        haptic.performHapticFeedbackIfEnabled(HapticFeedbackType.LongPress, hapticEnabled)
+                    },
+                    onArchiveClick = { libraryManga ->
+                        viewModel.archiveManga(libraryManga.manga)
                     },
                     onRefresh = { onClickRefresh(state.activeCategory) },
                     onGlobalSearchClicked = {

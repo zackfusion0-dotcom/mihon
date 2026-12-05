@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Colors for Ocean theme
+  ~ Key color: Primary #006994
+-->
+<resources>
+    <color name="ocean_primary">#006994</color>
+    <color name="ocean_onPrimary">#FFFFFF</color>
+    <color name="ocean_primaryContainer">#B3E0FF</color>
+    <color name="ocean_onPrimaryContainer">#001945</color>
+    <color name="ocean_inversePrimary">#8CD6FF</color>
+    <color name="ocean_secondary">#006994</color>
+    <color name="ocean_onSecondary">#FFFFFF</color>
+    <color name="ocean_secondaryContainer">#B3E0FF</color>
+    <color name="ocean_onSecondaryContainer">#001945</color>
+    <color name="ocean_tertiary">#00838F</color>
+    <color name="ocean_onTertiary">#FFFFFF</color>
+    <color name="ocean_tertiaryContainer">#8FE6FF</color>
+    <color name="ocean_onTertiaryContainer">#001F26</color>
+    <color name="ocean_error">#BA1A1A</color>
+    <color name="ocean_onError">#FFFFFF</color>
+    <color name="ocean_errorContainer">#FFDAD6</color>
+    <color name="ocean_onErrorContainer">#410002</color>
+    <color name="ocean_background">#F0F8FF</color>
+    <color name="ocean_onBackground">#0A1A25</color>
+    <color name="ocean_surface">#FFFFFF</color>
+    <color name="ocean_onSurface">#0A1A25</color>
+    <color name="ocean_surfaceVariant">#E3F2FF</color>
+    <color name="ocean_onSurfaceVariant">#3E5A6E</color>
+    <color name="ocean_surfaceTint">#006994</color>
+    <color name="ocean_inverseSurface">#303034</color>
+    <color name="ocean_inverseOnSurface">#F2F0F4</color>
+    <color name="ocean_outline">#757780</color>
+    <color name="ocean_outlineVariant">#C5C6D0</color>
+    <color name="ocean_surfaceContainerLowest">#E5F3FF</color>
+    <color name="ocean_surfaceContainerLow">#EAF7FF</color>
+    <color name="ocean_surfaceContainer">#EEF8FF</color>
+    <color name="ocean_surfaceContainerHigh">#F4FAFF</color>
+    <color name="ocean_surfaceContainerHighest">#F9FCFF</color>
+</resources>

@@ -258,6 +258,17 @@ data object SettingsLibraryScreen : SearchableSettings {
                     preference = libraryPreferences.hideMissingChapters,
                     title = stringResource(MR.strings.pref_hide_missing_chapter_indicators),
                 ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = libraryPreferences.newChapterHighlightDays,
+                    entries = mapOf(
+                        1 to stringResource(MR.strings.pref_highlight_days_1),
+                        3 to stringResource(MR.strings.pref_highlight_days_3),
+                        7 to stringResource(MR.strings.pref_highlight_days_7),
+                        14 to stringResource(MR.strings.pref_highlight_days_14),
+                        30 to stringResource(MR.strings.pref_highlight_days_30),
+                    ),
+                    title = stringResource(MR.strings.pref_new_chapter_highlight_days),
+                ),
             ),
         )
     }

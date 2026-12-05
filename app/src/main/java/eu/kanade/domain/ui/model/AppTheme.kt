@@ -20,6 +20,19 @@ enum class AppTheme(val titleRes: StringResource?) {
     TOKYONIGHT(MR.strings.theme_tokyonight),
     MONOCHROME(MR.strings.theme_monochrome),
 
+    // Custom builder (PIN-003, PIN-004)
+    SEED(MR.strings.theme_seed),
+
+    // Named aesthetic presets (PIN-010)
+    OCEAN(MR.strings.theme_ocean),
+    SUNSET(MR.strings.theme_sunset),
+    FOREST(MR.strings.theme_forest),
+    AMETHYST(MR.strings.theme_amethyst),
+    ROSE(MR.strings.theme_rose),
+
+    // High contrast (PIN-008)
+    HIGH_CONTRAST(MR.strings.theme_highcontrast),
+
     // Deprecated
     DARK_BLUE(null),
     HOT_PINK(null),

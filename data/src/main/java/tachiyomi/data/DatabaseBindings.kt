@@ -88,6 +88,9 @@ object DatabaseBindings {
                 start_dateAdapter = InstantColumnAdapter,
                 finish_dateAdapter = InstantColumnAdapter,
             ),
+            update_errorsAdapter = Update_errors.Adapter(
+                failed_atAdapter = InstantColumnAdapter,
+            ),
         )
     }
 }

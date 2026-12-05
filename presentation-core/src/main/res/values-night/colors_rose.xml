@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Colors for Rose theme (night)
+  ~ Key color: Primary #C2185B
+-->
+<resources>
+    <color name="rose_primary">#F48FB1</color>
+    <color name="rose_onPrimary">#660022</color>
+    <color name="rose_primaryContainer">#C2185B</color>
+    <color name="rose_onPrimaryContainer">#F48FB1</color>
+    <color name="rose_inversePrimary">#C2185B</color>
+    <color name="rose_secondary">#F48FB1</color>
+    <color name="rose_onSecondary">#660022</color>
+    <color name="rose_secondaryContainer">#C2185B</color>
+    <color name="rose_onSecondaryContainer">#F48FB1</color>
+    <color name="rose_tertiary">#F8BBD0</color>
+    <color name="rose_onTertiary">#660022</color>
+    <color name="rose_tertiaryContainer">#880E4F</color>
+    <color name="rose_onTertiaryContainer">#F48FB1</color>
+    <color name="rose_error">#FF8A80</color>
+    <color name="rose_onError">#000000</color>
+    <color name="rose_errorContainer">#330000</color>
+    <color name="rose_onErrorContainer">#FF8A80</color>
+    <color name="rose_background">#1E0B14</color>
+    <color name="rose_onBackground">#FCE4EC</color>
+    <color name="rose_surface">#2C111E</color>
+    <color name="rose_onSurface">#FCE4EC</color>
+    <color name="rose_surfaceVariant">#4A1E33</color>
+    <color name="rose_onSurfaceVariant">#F4C2D7</color>
+    <color name="rose_surfaceTint">#F48FB1</color>
+    <color name="rose_inverseSurface">#FCE4EC</color>
+    <color name="rose_inverseOnSurface">#1E0B14</color>
+    <color name="rose_outline">#9E6E7E</color>
+    <color name="rose_outlineVariant">#6E4656</color>
+    <color name="rose_surfaceContainerLowest">#190913</color>
+    <color name="rose_surfaceContainerLow">#1F0E19</color>
+    <color name="rose_surfaceContainer">#25141F</color>
+    <color name="rose_surfaceContainerHigh">#2C1B26</color>
+    <color name="rose_surfaceContainerHighest">#32212D</color>
+</resources>

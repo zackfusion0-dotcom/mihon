@@ -29,6 +29,14 @@ interface MangaRepository {
 
     suspend fun getDuplicateLibraryManga(id: Long, title: String): List<MangaWithChapterCount>
 
+    suspend fun archiveManga(id: Long)
+
+    suspend fun unarchiveManga(id: Long)
+
+    suspend fun getArchivedManga(): List<Manga>
+
+    fun getArchivedMangaAsFlow(): Flow<List<Manga>>
+
     suspend fun getUpcomingManga(
         statuses: Set<Long>,
         excludedCategories: List<Long>,

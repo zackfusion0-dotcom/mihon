@@ -21,6 +21,7 @@ internal fun LibraryList(
     onClick: (LibraryManga) -> Unit,
     onLongClick: (LibraryManga) -> Unit,
     onClickContinueReading: ((LibraryManga) -> Unit)?,
+    onArchiveClick: ((LibraryManga) -> Unit)?,
     searchQuery: String?,
     onGlobalSearchClicked: () -> Unit,
 ) {
@@ -60,6 +61,9 @@ internal fun LibraryList(
                         isLocal = libraryItem.badges.isLocal,
                         sourceLanguage = libraryItem.badges.sourceLanguage,
                     )
+                    if (libraryItem.hasNewChapters) {
+                        NewBadge()
+                    }
                 },
                 onLongClick = { onLongClick(libraryItem.libraryManga) },
                 onClick = { onClick(libraryItem.libraryManga) },
@@ -68,6 +72,7 @@ internal fun LibraryList(
                 } else {
                     null
                 },
+                onArchiveClick = { onArchiveClick?.invoke(libraryItem.libraryManga) },
             )
         }
     }

@@ -69,6 +69,8 @@ import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.model.SourceNotInstalledException
 import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.domain.updates.model.UpdateErrorCategory
+import tachiyomi.domain.updates.repository.UpdateErrorsRepository
 import tachiyomi.i18n.MR
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
@@ -103,6 +105,8 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
     @Inject private lateinit var updateMangaFromRemote: UpdateMangaFromRemote
 
     @Inject private lateinit var notifier: LibraryUpdateNotifier
+
+    @Inject private lateinit var updateErrorsRepository: UpdateErrorsRepository
 
     private var mangaToUpdate: List<LibraryManga> = mutableListOf()
 
@@ -249,6 +253,7 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
      * @return an observable delivering the progress of each update.
      */
     private suspend fun updateChapterList() {
+        updateErrorsRepository.clear()
         val semaphore = Semaphore(5)
         val progressCount = AtomicInt(0)
         val currentlyUpdatingManga = CopyOnWriteArrayList<Manga>()
@@ -282,6 +287,9 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                                         val newChapters = updateManga(manga, fetchWindow)
                                             .sortedByDescending { it.sourceOrder }
 
+                                        // Update succeeded — delete any prior error for this manga
+                                        updateErrorsRepository.deleteByMangaId(manga.id)
+
                                         if (newChapters.isNotEmpty()) {
                                             val chaptersToDownload = filterChaptersForDownload.await(manga, newChapters)
 
@@ -310,6 +318,13 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                                             else -> e.message
                                         }
                                         failedUpdates.add(manga to errorMessage)
+                                        updateErrorsRepository.insert(
+                                            mangaId = manga.id,
+                                            sourceId = manga.source,
+                                            category = classifyError(e),
+                                            message = e.message ?: e::class.simpleName ?: "Unknown error",
+                                            failedAt = Clock.System.now(),
+                                        )
                                     }
                                 }
                             }
@@ -362,6 +377,25 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
             .getOrThrow()
 
         return if (update.manga.favorite) update.newChapters else emptyList()
+    }
+
+    private fun classifyError(e: Throwable): UpdateErrorCategory = when {
+        e is SourceNotInstalledException -> UpdateErrorCategory.SOURCE_UNAVAILABLE
+        e is NoChaptersException -> UpdateErrorCategory.SOURCE_ERROR
+        e is OutOfMemoryError -> UpdateErrorCategory.APP_STORAGE
+        else -> {
+            val message = (e.message ?: e::class.simpleName ?: "").lowercase()
+            when {
+                message.contains("cloudflare") || message.contains("challenge") || message.contains("captcha") ->
+                    UpdateErrorCategory.CLOUDFLARE
+                message.contains("rate limit") || message.contains("429") ->
+                    UpdateErrorCategory.RATE_LIMIT
+                e is java.net.UnknownHostException || e is java.net.ConnectException ||
+                    e is java.net.SocketTimeoutException || e is java.io.IOException ->
+                    UpdateErrorCategory.NETWORK
+                else -> UpdateErrorCategory.OTHER
+            }
+        }
     }
 
     private suspend fun withUpdateNotification(

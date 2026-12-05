@@ -36,6 +36,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import tachiyomi.presentation.core.components.material.LocalHapticFeedbackEnabled
+import tachiyomi.presentation.core.components.material.performHapticFeedbackIfEnabled
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
@@ -114,6 +116,7 @@ private fun <T> WheelPicker(
     itemContent: @Composable LazyItemScope.(item: T) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
+    val hapticEnabled = LocalHapticFeedbackEnabled.current
     val lazyListState = rememberLazyListState(startIndex)
 
     var internalIndex by remember { mutableIntStateOf(startIndex) }
@@ -127,7 +130,7 @@ private fun <T> WheelPicker(
             .mapNotNull { calculateSnappedItemIndex(lazyListState) }
             .distinctUntilChanged()
             .collectLatest {
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                haptic.performHapticFeedbackIfEnabled(HapticFeedbackType.TextHandleMove, hapticEnabled)
                 internalOnSelectionChanged(it)
             }
     }

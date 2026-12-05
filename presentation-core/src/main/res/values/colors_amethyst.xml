@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Colors for Amethyst theme
+  ~ Key color: Primary #6A1B9A
+-->
+<resources>
+    <color name="amethyst_primary">#6A1B9A</color>
+    <color name="amethyst_onPrimary">#FFFFFF</color>
+    <color name="amethyst_primaryContainer">#CDB2D9</color>
+    <color name="amethyst_onPrimaryContainer">#3D0066</color>
+    <color name="amethyst_inversePrimary">#CE93D8</color>
+    <color name="amethyst_secondary">#6A1B9A</color>
+    <color name="amethyst_onSecondary">#FFFFFF</color>
+    <color name="amethyst_secondaryContainer">#CDB2D9</color>
+    <color name="amethyst_onSecondaryContainer">#3D0066</color>
+    <color name="amethyst_tertiary">#4A148C</color>
+    <color name="amethyst_onTertiary">#FFFFFF</color>
+    <color name="amethyst_tertiaryContainer">#CE93D8</color>
+    <color name="amethyst_onTertiaryContainer">#3D0066</color>
+    <color name="amethyst_error">#BA1A1A</color>
+    <color name="amethyst_onError">#FFFFFF</color>
+    <color name="amethyst_errorContainer">#FFDAD6</color>
+    <color name="amethyst_onErrorContainer">#410002</color>
+    <color name="amethyst_background">#F8F0FC</color>
+    <color name="amethyst_onBackground">#1A0B1E</color>
+    <color name="amethyst_surface">#FFFFFF</color>
+    <color name="amethyst_onSurface">#1A0B1E</color>
+    <color name="amethyst_surfaceVariant">#F3E5F5</color>
+    <color name="amethyst_onSurfaceVariant">#5E465E</color>
+    <color name="amethyst_surfaceTint">#6A1B9A</color>
+    <color name="amethyst_inverseSurface">#303034</color>
+    <color name="amethyst_inverseOnSurface">#F2F0F4</color>
+    <color name="amethyst_outline">#757780</color>
+    <color name="amethyst_outlineVariant">#C5C6D0</color>
+    <color name="amethyst_surfaceContainerLowest">#F3E5F5</color>
+    <color name="amethyst_surfaceContainerLow">#F6ECF7</color>
+    <color name="amethyst_surfaceContainer">#F8F0F8</color>
+    <color name="amethyst_surfaceContainerHigh">#FAF4FA</color>
+    <color name="amethyst_surfaceContainerHighest">#FCF8FC</color>
+</resources>

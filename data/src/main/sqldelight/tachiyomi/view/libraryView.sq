@@ -49,7 +49,8 @@ LEFT JOIN (
     GROUP BY manga_id
 ) AS MC
 ON MC.manga_id = M.id
-WHERE M.user_favorite_at IS NOT NULL;
+WHERE M.user_favorite_at IS NOT NULL
+AND M.user_archived = 0;
 
 library:
 SELECT
@@ -58,5 +59,6 @@ SELECT
     user_favorite_at, user_notes, user_reader_flags, user_chapter_flags,
     state_chapter_last_update, state_chapter_next_update, state_chapter_fetch_interval,
     state_cover_last_modified, state_initialized, totalCount, readCount, latestUpload,
-    chapterFetchedAt, lastRead, bookmarkCount, categories
-FROM libraryView;
+    chapterFetchedAt, lastRead, bookmarkCount, categories, user_archived
+FROM libraryView
+WHERE user_archived = 0;

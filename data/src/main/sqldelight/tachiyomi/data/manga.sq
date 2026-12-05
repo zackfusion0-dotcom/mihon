@@ -27,6 +27,7 @@ CREATE TABLE manga(
     state_chapter_fetch_interval INTEGER NOT NULL,
     state_cover_last_modified INTEGER AS Instant,
     state_initialized INTEGER AS Boolean NOT NULL,
+    user_archived INTEGER NOT NULL DEFAULT 0,
     UNIQUE(source_id, remote_url)
 );
 
@@ -38,7 +39,7 @@ SELECT
     remote_genre, remote_status, remote_cover, remote_update_strategy, remote_memo,
     user_favorite_at, user_notes, user_reader_flags, user_chapter_flags,
     state_chapter_last_update, state_chapter_next_update, state_chapter_fetch_interval,
-    state_cover_last_modified, state_initialized
+    state_cover_last_modified, state_initialized, user_archived
 FROM manga
 WHERE id = :id;
 
@@ -48,7 +49,7 @@ SELECT
     remote_genre, remote_status, remote_cover, remote_update_strategy, remote_memo,
     user_favorite_at, user_notes, user_reader_flags, user_chapter_flags,
     state_chapter_last_update, state_chapter_next_update, state_chapter_fetch_interval,
-    state_cover_last_modified, state_initialized
+    state_cover_last_modified, state_initialized, user_archived
 FROM manga
 WHERE source_id = :sourceId
 AND remote_url = :remoteUrl;
@@ -59,7 +60,7 @@ SELECT
     remote_genre, remote_status, remote_cover, remote_update_strategy, remote_memo,
     user_favorite_at, user_notes, user_reader_flags, user_chapter_flags,
     state_chapter_last_update, state_chapter_next_update, state_chapter_fetch_interval,
-    state_cover_last_modified, state_initialized
+    state_cover_last_modified, state_initialized, user_archived
 FROM manga
 WHERE user_favorite_at IS NOT NULL;
 
@@ -69,7 +70,7 @@ SELECT
     remote_genre, remote_status, remote_cover, remote_update_strategy, remote_memo,
     user_favorite_at, user_notes, user_reader_flags, user_chapter_flags,
     state_chapter_last_update, state_chapter_next_update, state_chapter_fetch_interval,
-    state_cover_last_modified, state_initialized
+    state_cover_last_modified, state_initialized, user_archived
 FROM manga
 WHERE user_favorite_at IS NULL
 AND EXISTS (
@@ -91,7 +92,7 @@ SELECT
     remote_genre, remote_status, remote_cover, remote_update_strategy, remote_memo,
     user_favorite_at, user_notes, user_reader_flags, user_chapter_flags,
     state_chapter_last_update, state_chapter_next_update, state_chapter_fetch_interval,
-    state_cover_last_modified, state_initialized
+    state_cover_last_modified, state_initialized, user_archived
 FROM manga
 WHERE user_favorite_at IS NOT NULL
 AND source_id = :sourceId;
@@ -114,7 +115,7 @@ SELECT
     M.remote_update_strategy, M.remote_memo, M.user_favorite_at, M.user_notes,
     M.user_reader_flags, M.user_chapter_flags, M.state_chapter_last_update,
     M.state_chapter_next_update, M.state_chapter_fetch_interval,
-    M.state_cover_last_modified, M.state_initialized,
+    M.state_cover_last_modified, M.state_initialized, M.user_archived,
     (
         SELECT count(*)
         FROM chapter C
@@ -139,7 +140,7 @@ SELECT
     remote_genre, remote_status, remote_cover, remote_update_strategy, remote_memo,
     user_favorite_at, user_notes, user_reader_flags, user_chapter_flags,
     state_chapter_last_update, state_chapter_next_update, state_chapter_fetch_interval,
-    state_cover_last_modified, state_initialized
+    state_cover_last_modified, state_initialized, user_archived
 FROM manga
 WHERE state_chapter_next_update >= :startOfDay
 AND user_favorite_at IS NOT NULL
@@ -204,14 +205,14 @@ INSERT INTO manga(
     remote_genre, remote_status, remote_cover, remote_update_strategy, remote_memo,
     user_favorite_at, user_notes, user_reader_flags, user_chapter_flags,
     state_chapter_last_update, state_chapter_next_update, state_chapter_fetch_interval,
-    state_cover_last_modified, state_initialized
+    state_cover_last_modified, state_initialized, user_archived
 )
 VALUES (
     :sourceId, :remoteUrl, :remoteTitle, :remoteAuthor, :remoteArtist, :remoteDescription,
     :remoteGenre, :remoteStatus, :remoteCover, :remoteUpdateStrategy, :remoteMemo,
     :userFavoriteAt, :userNotes, :userReaderFlags, :userChapterFlags,
     :stateChapterLastUpdate, :stateChapterNextUpdate, :stateChapterFetchInterval,
-    :stateCoverLastModified, :stateInitialized
+    :stateCoverLastModified, :stateInitialized, :userArchived
 )
 RETURNING id;
 
@@ -245,7 +246,8 @@ UPDATE manga SET
     user_chapter_flags = coalesce(:userChapterFlags, user_chapter_flags),
     state_chapter_last_update = coalesce(:stateChapterLastUpdate, state_chapter_last_update),
     state_cover_last_modified = coalesce(:stateCoverLastModified, state_cover_last_modified),
-    state_initialized = coalesce(:stateInitialized, state_initialized)
+    state_initialized = coalesce(:stateInitialized, state_initialized),
+    user_archived = coalesce(:userArchived, user_archived)
 WHERE id = :id;
 
 updateRemote:
@@ -301,8 +303,28 @@ insertNetworkManga {
         remote_genre, remote_status, remote_cover, remote_update_strategy, remote_memo,
         user_favorite_at, user_notes, user_reader_flags, user_chapter_flags,
         state_chapter_last_update, state_chapter_next_update, state_chapter_fetch_interval,
-        state_cover_last_modified, state_initialized
+        state_cover_last_modified, state_initialized, user_archived
     FROM manga
     WHERE source_id = :sourceId
     AND remote_url = :remoteUrl;
 }
+
+archiveManga:
+UPDATE manga
+SET user_archived = 1
+WHERE id = :id;
+
+unarchiveManga:
+UPDATE manga
+SET user_archived = 0
+WHERE id = :id;
+
+getArchivedManga:
+SELECT
+    id, source_id, remote_url, remote_title, remote_author, remote_artist, remote_description,
+    remote_genre, remote_status, remote_cover, remote_update_strategy, remote_memo,
+    user_favorite_at, user_notes, user_reader_flags, user_chapter_flags,
+    state_chapter_last_update, state_chapter_next_update, state_chapter_fetch_interval,
+    state_cover_last_modified, state_initialized, user_archived
+FROM manga
+WHERE user_archived = 1;

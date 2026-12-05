@@ -1,0 +1,9 @@
+CREATE TABLE update_errors(
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    manga_id INTEGER NOT NULL,
+    source_id INTEGER NOT NULL,
+    category INTEGER NOT NULL,
+    message TEXT NOT NULL,
+    failed_at INTEGER AS Instant NOT NULL
+);
+CREATE INDEX update_errors_failed_at_index ON update_errors(failed_at);

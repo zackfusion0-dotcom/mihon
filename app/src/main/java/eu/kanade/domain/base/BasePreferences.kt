@@ -5,8 +5,10 @@ import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.domain.ui.model.ImageCacheSize
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
+import tachiyomi.core.common.preference.getEnum
 import tachiyomi.i18n.MR
 
 @Inject
@@ -38,6 +40,11 @@ class BasePreferences(
     }
 
     val highQualityRenderer: Preference<Boolean> = preferenceStore.getBoolean("pref_high_quality_renderer_key", false)
+
+    val imageCacheSize: Preference<ImageCacheSize> = preferenceStore.getEnum(
+        "pref_image_cache_size_key",
+        ImageCacheSize.MEDIUM,
+    )
 
     val installationId: Preference<String> = preferenceStore.getString(Preference.appStateKey("installation_id"), "")
 

@@ -123,6 +123,11 @@ class LibraryPreferences(
         0,
     )
 
+    val newChapterHighlightDays: Preference<Int> = preferenceStore.getInt(
+        "library_new_chapter_highlight_days",
+        7,
+    )
+
     // endregion
 
     // region Category

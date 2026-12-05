@@ -25,6 +25,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.createGraphFactory
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.domain.ui.model.ImageCacheSize
 import eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode
 import eu.kanade.tachiyomi.core.security.PrivacyPreferences
 import eu.kanade.tachiyomi.crash.CrashActivity
@@ -245,7 +246,13 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 
             memoryCache(
                 MemoryCache.Builder()
-                    .maxSizePercent(context)
+                    .apply {
+                        when (basePreferences.imageCacheSize.get()) {
+                            ImageCacheSize.SMALL -> maxSizePercent(this@App, 0.15)
+                            ImageCacheSize.MEDIUM -> maxSizePercent(this@App)
+                            ImageCacheSize.LARGE -> maxSizePercent(this@App, 0.35)
+                        }
+                    }
                     .build(),
             )
 

@@ -66,15 +66,21 @@ import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.library.model.LibrarySort
 import tachiyomi.domain.library.model.sort
 import tachiyomi.domain.library.service.LibraryPreferences
+import tachiyomi.domain.manga.interactor.DuplicateGroup
+import tachiyomi.domain.manga.interactor.DuplicateScanFilter
 import tachiyomi.domain.manga.interactor.GetLibraryManga
+import tachiyomi.domain.manga.interactor.ScanDuplicates
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaUpdate
 import tachiyomi.domain.manga.model.applyFilter
+import tachiyomi.domain.manga.repository.MangaRepository
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracksPerManga
 import tachiyomi.domain.track.model.Track
+import tachiyomi.domain.updates.repository.UpdateErrorsRepository
 import tachiyomi.source.local.isLocal
 import kotlin.random.Random
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
 @Inject
@@ -98,6 +104,9 @@ class LibraryViewModel(
     private val downloadManager: DownloadManager,
     private val downloadCache: DownloadCache,
     private val trackerManager: TrackerManager,
+    private val updateErrorsRepository: UpdateErrorsRepository,
+    private val mangaRepository: MangaRepository,
+    private val scanDuplicatesUseCase: ScanDuplicates,
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
@@ -297,7 +306,9 @@ class LibraryViewModel(
                 groupCache.getOrPut(categoryId) { mutableListOf() }.add(item.id)
             }
         }
-        return categories.filter { showSystemCategory || !it.isSystemCategory }
+        return categories
+            .filter { !it.hidden }
+            .filter { showSystemCategory || !it.isSystemCategory }
             .associateWith { groupCache[it.id]?.toList().orEmpty() }
     }
 
@@ -388,6 +399,7 @@ class LibraryViewModel(
             libraryPreferences.localBadge.changes(),
             libraryPreferences.languageBadge.changes(),
             libraryPreferences.autoUpdateMangaRestrictions.changes(),
+            libraryPreferences.newChapterHighlightDays.changes(),
 
             preferences.downloadedOnly.changes(),
             libraryPreferences.filterDownloaded.changes(),
@@ -403,13 +415,14 @@ class LibraryViewModel(
                 localBadge = it[2] as Boolean,
                 languageBadge = it[3] as Boolean,
                 skipOutsideReleasePeriod = LibraryPreferences.MANGA_OUTSIDE_RELEASE_PERIOD in (it[4] as Set<*>),
-                globalFilterDownloaded = it[5] as Boolean,
-                filterDownloaded = it[6] as TriState,
-                filterUnread = it[7] as TriState,
-                filterStarted = it[8] as TriState,
-                filterBookmarked = it[9] as TriState,
-                filterCompleted = it[10] as TriState,
-                filterIntervalCustom = it[11] as TriState,
+                newChapterHighlightDays = it[5] as Int,
+                globalFilterDownloaded = it[6] as Boolean,
+                filterDownloaded = it[7] as TriState,
+                filterUnread = it[8] as TriState,
+                filterStarted = it[9] as TriState,
+                filterBookmarked = it[10] as TriState,
+                filterCompleted = it[11] as TriState,
+                filterIntervalCustom = it[12] as TriState,
             )
         }
     }
@@ -424,9 +437,17 @@ class LibraryViewModel(
                 .mapTo(mutableSetOf()) { it.manga.source }
                 .associateWith { sourceManager.getOrStub(it) }
             val downloadCounts = downloadManager.getDownloadCounts(libraryManga.map { it.manga })
+            val newChapterHighlightDays = preferences.newChapterHighlightDays
+            val now = Clock.System.now()
             libraryManga.map { manga ->
                 val source = sources.getValue(manga.manga.source)
                 val downloadCount = downloadCounts.getValue(manga.id)
+                val daysSinceFetch = (
+                    now.toEpochMilliseconds() -
+                        (manga.chapterFetchedAt?.toEpochMilliseconds() ?: 0L)
+                    ) / (24 * 60 * 60 * 1000)
+                val hasNewChapters =
+                    manga.chapterFetchedAt != null && daysSinceFetch <= newChapterHighlightDays.toLong()
                 LibraryItem(
                     libraryManga = manga,
                     downloadCount = downloadCount,
@@ -456,6 +477,7 @@ class LibraryViewModel(
                             ""
                         },
                     ),
+                    hasNewChapters = hasNewChapters,
                 )
             }
         }
@@ -573,6 +595,8 @@ class LibraryViewModel(
                     }
                 }
                 updateManga.awaitAll(toDelete)
+                // Removed manga can no longer produce update errors; drop only their errors.
+                mangas.forEach { updateErrorsRepository.deleteByMangaId(it.id) }
             }
 
             if (deleteChapters) {
@@ -604,6 +628,54 @@ class LibraryViewModel(
                 setMangaCategories.await(manga.id, categoryIds)
             }
         }
+    }
+
+    private val _duplicateScanState = MutableStateFlow<DuplicateScanState>(DuplicateScanState.Idle)
+    val duplicateScanState: StateFlow<DuplicateScanState> = _duplicateScanState
+
+    private val _archivedManga = MutableStateFlow<List<Manga>>(emptyList())
+    val archivedManga: StateFlow<List<Manga>> = _archivedManga
+
+    init {
+        viewModelScope.launch {
+            mangaRepository.getArchivedMangaAsFlow()
+                .collect { _archivedManga.update { it } }
+        }
+    }
+
+    fun scanDuplicates(filter: DuplicateScanFilter) {
+        viewModelScope.launch {
+            _duplicateScanState.update { DuplicateScanState.Scanning(0, 0) }
+            try {
+                val groups = scanDuplicatesUseCase(filter)
+                _duplicateScanState.update { DuplicateScanState.Results(groups) }
+            } catch (e: Exception) {
+                _duplicateScanState.update { DuplicateScanState.Error(e.message) }
+            }
+        }
+    }
+
+    fun cancelDuplicateScan() {
+        _duplicateScanState.update { DuplicateScanState.Idle }
+    }
+
+    fun archiveManga(manga: Manga) {
+        appScope.launch {
+            mangaRepository.archiveManga(manga.id)
+        }
+    }
+
+    fun unarchiveManga(manga: Manga) {
+        appScope.launch {
+            mangaRepository.unarchiveManga(manga.id)
+        }
+    }
+
+    sealed class DuplicateScanState {
+        object Idle : DuplicateScanState()
+        data class Scanning(val progress: Int, val total: Int) : DuplicateScanState()
+        data class Results(val groups: List<DuplicateGroup>) : DuplicateScanState()
+        data class Error(val message: String?) : DuplicateScanState()
     }
 
     fun getDisplayMode(): PreferenceMutableState<LibraryDisplayMode> {
@@ -767,6 +839,7 @@ class LibraryViewModel(
         val localBadge: Boolean,
         val languageBadge: Boolean,
         val skipOutsideReleasePeriod: Boolean,
+        val newChapterHighlightDays: Int,
 
         val globalFilterDownloaded: Boolean,
         val filterDownloaded: TriState,

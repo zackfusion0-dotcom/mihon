@@ -44,6 +44,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import logcat.LogPriority
@@ -189,7 +190,7 @@ class UpdatesViewModel(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope + subscriberGate, SharingStarted.Eagerly, null)
 
-    val state: StateFlow<State> = combine(
+    private val baseState: StateFlow<State> = combine(
         updateItems,
         selectedChapterIds,
         queuedDownloadStates.pausedWhileUnsubscribed(),
@@ -212,6 +213,15 @@ class UpdatesViewModel(
             },
             dialog = dialog,
         )
+    }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope + subscriberGate, subscriberGate.whileSubscribed(5.seconds), State())
+
+    val state: StateFlow<State> = combine(
+        baseState,
+        updatesPreferences.groupByManga.changes(),
+    ) { state, groupByManga ->
+        state.copy(groupByManga = groupByManga)
     }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope + subscriberGate, subscriberGate.whileSubscribed(5.seconds), State())
@@ -501,22 +511,50 @@ class UpdatesViewModel(
         val hasActiveFilters: Boolean = false,
         val items: List<UpdatesItem> = listOf(),
         val dialog: Dialog? = null,
+        val groupByManga: Boolean = true,
     ) {
         val selected = items.filter { it.selected }
         val selectionMode = selected.isNotEmpty()
 
         fun getUiModel(): List<UpdatesUiModel> {
-            return items
-                .map { UpdatesUiModel.Item(it) }
-                .insertSeparators { before, after ->
-                    val beforeDate = before?.item?.update?.dateFetch?.toLocalDate()
-                    val afterDate = after?.item?.update?.dateFetch?.toLocalDate()
-                    when {
-                        beforeDate != afterDate && afterDate != null -> UpdatesUiModel.Header(afterDate)
-                        // Return null to avoid adding a separator between two items.
-                        else -> null
+            if (!groupByManga) {
+                return items
+                    .map { UpdatesUiModel.Item(it) }
+                    .insertSeparators { before, after ->
+                        val beforeDate = before?.item?.update?.dateFetch?.toLocalDate()
+                        val afterDate = after?.item?.update?.dateFetch?.toLocalDate()
+                        when {
+                            beforeDate != afterDate && afterDate != null -> UpdatesUiModel.Header(afterDate)
+                            // Return null to avoid adding a separator between two items.
+                            else -> null
+                        }
                     }
+            }
+            return buildList {
+                var previousDate: LocalDate? = null
+                var start = 0
+                while (start < items.size) {
+                    val first = items[start].update
+                    val date = first.dateFetch.toLocalDate()
+                    if (date != previousDate) {
+                        add(UpdatesUiModel.Header(date))
+                        previousDate = date
+                    }
+                    var end = start + 1
+                    while (end < items.size) {
+                        val next = items[end].update
+                        if (next.mangaId != first.mangaId || next.dateFetch.toLocalDate() != date) break
+                        end++
+                    }
+                    add(
+                        UpdatesUiModel.Group(
+                            chapters = items.subList(start, end).toList(),
+                            id = "group-${first.mangaId}-$date",
+                        ),
+                    )
+                    start = end
                 }
+            }
         }
     }
 

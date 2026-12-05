@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,10 +26,34 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.ln
+
+/**
+ * Visual card style applied to [Surface] when the caller does not explicitly override elevation
+ * or border.
+ */
+enum class CardStyle {
+    NONE,
+    ELEVATED,
+    OUTLINED,
+}
+
+/**
+ * CompositionLocal providing the active [CardStyle]. Provided by [TachiyomiTheme]; defaults to
+ * [CardStyle.NONE] which produces zero visual change.
+ */
+val LocalCardStyle = compositionLocalOf { CardStyle.NONE }
+
+/**
+ * CompositionLocal providing whether haptic feedback is enabled. Provided by [TachiyomiTheme];
+ * defaults to true.
+ */
+val LocalHapticFeedbackEnabled = compositionLocalOf { true }
 
 /**
  * Surface with additional onLongClick functionality.
@@ -45,13 +70,29 @@ fun Surface(
     shape: Shape = RectangleShape,
     color: Color = MaterialTheme.colorScheme.surface,
     contentColor: Color = contentColorFor(color),
-    tonalElevation: Dp = 0.dp,
-    shadowElevation: Dp = 0.dp,
+    tonalElevation: Dp? = null,
+    shadowElevation: Dp? = null,
     border: BorderStroke? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     content: @Composable () -> Unit,
 ) {
-    val absoluteElevation = LocalAbsoluteTonalElevation.current + tonalElevation
+    val cardStyle = LocalCardStyle.current
+    val effectiveTonalElevation = tonalElevation ?: when (cardStyle) {
+        CardStyle.NONE -> 0.dp
+        CardStyle.ELEVATED -> 1.dp
+        CardStyle.OUTLINED -> 0.dp
+    }
+    val effectiveShadowElevation = shadowElevation ?: when (cardStyle) {
+        CardStyle.NONE -> 0.dp
+        CardStyle.ELEVATED -> 1.dp
+        CardStyle.OUTLINED -> 0.dp
+    }
+    val effectiveBorder = border ?: when (cardStyle) {
+        CardStyle.NONE -> null
+        CardStyle.ELEVATED -> null
+        CardStyle.OUTLINED -> BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    }
+    val absoluteElevation = LocalAbsoluteTonalElevation.current + effectiveTonalElevation
     CompositionLocalProvider(
         LocalContentColor provides contentColor,
         LocalAbsoluteTonalElevation provides absoluteElevation,
@@ -65,8 +106,8 @@ fun Surface(
                         color = color,
                         elevation = absoluteElevation,
                     ),
-                    border = border,
-                    shadowElevation = shadowElevation,
+                    border = effectiveBorder,
+                    shadowElevation = effectiveShadowElevation,
                 )
                 .combinedClickable(
                     interactionSource = interactionSource,
@@ -80,6 +121,21 @@ fun Surface(
         ) {
             content()
         }
+    }
+}
+
+/**
+ * Performs haptic feedback only when [enabled] is true.
+ *
+ * Wraps [HapticFeedback.performHapticFeedback] so call sites can gate on the user's haptic
+ * preference without importing [UiPreferences] into presentation-core.
+ */
+fun HapticFeedback.performHapticFeedbackIfEnabled(
+    type: HapticFeedbackType,
+    enabled: Boolean,
+) {
+    if (enabled) {
+        performHapticFeedback(type)
     }
 }
 
